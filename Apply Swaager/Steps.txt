@@ -1,0 +1,164 @@
+http://localhost:8081/swagger-ui.html
+
+1- add the Two Dependency  in pom.xml 
+ <!-- 	 Swagger Dependency -->
+			
+				<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger2</artifactId>
+			<version>2.9.2</version>
+		</dependency>
+
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger-ui</artifactId>
+			<version>2.9.2</version>
+		</dependency>
+		
+		<!-- End of Swagger Dependency -->
+		
+
+
+2- create Configuration Class 
+
+package com.allianz.AllianzPayment;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.hateoas.client.LinkDiscoverer;
+import org.springframework.hateoas.client.LinkDiscoverers;
+import org.springframework.hateoas.mediatype.collectionjson.CollectionJsonLinkDiscoverer;
+import org.springframework.plugin.core.SimplePluginRegistry;
+
+import springfox.documentation.builders.PathSelectors;
+import springfox.documentation.builders.RequestHandlerSelectors;
+import springfox.documentation.service.ApiInfo;
+import springfox.documentation.service.ApiKey;
+import springfox.documentation.service.AuthorizationScope;
+import springfox.documentation.service.Contact;
+import springfox.documentation.service.SecurityReference;
+import springfox.documentation.service.VendorExtension;
+import springfox.documentation.spi.DocumentationType;
+import springfox.documentation.spi.service.contexts.SecurityContext;
+import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+
+import springfox.documentation.builders.ApiInfoBuilder;
+import springfox.documentation.service.ApiInfo;
+import springfox.documentation.spi.DocumentationType;
+import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+import static springfox.documentation.builders.PathSelectors.regex;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+@Configuration
+@EnableSwagger2
+public class SwaggerConfiguration {
+	 public static final String AUTHORIZATION_HEADER = "Authorization";
+	 private ApiKey apiKey() {
+	        return new ApiKey("JWT", AUTHORIZATION_HEADER, "header");
+	    }
+	@Bean
+    
+    public Docket api() {
+        return new Docket(DocumentationType.SWAGGER_2)
+          .apiInfo(apiInfo())
+          .securityContexts(Arrays.asList(securityContext()))
+          .securitySchemes(Arrays.asList(apiKey()))
+          .select()
+          .apis(RequestHandlerSelectors.basePackage("com.allianz.AllianzPayment.controller"))
+          .apis(RequestHandlerSelectors.any())
+          .paths(PathSelectors.any())
+          .build();
+    }
+	  private ApiInfo apiInfo() {
+	        ApiInfo apiInfo = new ApiInfo(
+	                "Spring Boot REST API",
+	                "Spring Boot REST API for Customer Portal",
+	                "1.0",
+	                "Terms of service",
+	                new Contact("Allianz Egypt", "https://www.allianz.com/en/about-us/who-we-are/regions-countries/egypt.html", "mina.fayez@allianz.com.eg"),
+	               "Apache License Version 2.0",
+	                "https://www.apache.org/licenses/LICENSE-2.0", Collections.emptyList());
+	        return apiInfo;
+	    }
+	  private SecurityContext securityContext() { 
+		    return SecurityContext.builder().securityReferences(defaultAuth()).build(); 
+		} 
+	  private List<SecurityReference> defaultAuth() { 
+  	    AuthorizationScope authorizationScope = new AuthorizationScope("global", "accessEverything"); 
+  	    AuthorizationScope[] authorizationScopes = new AuthorizationScope[1]; 
+  	    authorizationScopes[0] = authorizationScope; 
+  	    return Arrays.asList(new SecurityReference("JWT", authorizationScopes)); 
+  	}
+	  
+	  @Primary
+	  @Bean
+	  public LinkDiscoverers discoverers() {
+	      List<LinkDiscoverer> plugins = new ArrayList<>();
+	      plugins.add(new CollectionJsonLinkDiscoverer());
+	      return new LinkDiscoverers(SimplePluginRegistry.create(plugins));
+	  }
+}
+
+
+////////////////////////////////////////////////  Old configuration Class  ////
+package eg.com.allianz.Config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import springfox.documentation.builders.PathSelectors;
+import springfox.documentation.builders.RequestHandlerSelectors;
+import springfox.documentation.service.ApiInfo;
+import springfox.documentation.service.ApiKey;
+import springfox.documentation.service.AuthorizationScope;
+import springfox.documentation.service.Contact;
+import springfox.documentation.service.SecurityReference;
+import springfox.documentation.service.VendorExtension;
+import springfox.documentation.spi.DocumentationType;
+import springfox.documentation.spi.service.contexts.SecurityContext;
+import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+
+import springfox.documentation.builders.ApiInfoBuilder;
+import springfox.documentation.service.ApiInfo;
+import springfox.documentation.spi.DocumentationType;
+import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+import static springfox.documentation.builders.PathSelectors.regex;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+@Configuration
+@EnableSwagger2
+public class SwaggerConfiguration {
+	@Bean
+    public Docket api() { 
+        return new Docket(DocumentationType.SWAGGER_2).select().build(); 
+//        .apiInfo(apiInfo())
+//          .select()                                  
+//          .apis(RequestHandlerSelectors.any())                                      
+//          .build();                                           
+    }
+	
+
+	  private ApiInfo apiInfo() {
+	        ApiInfo apiInfo = new ApiInfo(
+	                "Spring Boot REST API",
+	                "Spring Boot REST API CustomerPortal",
+	                "1.0",
+	                "Terms of service",
+	                new Contact("Allianz Egypt", "https://www.allianz.com/en/about-us/who-we-are/regions-countries/egypt.html", "Ahmed.Mansour@allianz.com.eg"),
+	               "Apache License Version 2.0",
+	                "https://www.apache.org/licenses/LICENSE-2.0", Collections.emptyList());
+	        return apiInfo;
+	    }
+}

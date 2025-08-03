@@ -1,0 +1,28 @@
+1- in pom.xml 
+
+  	<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+
+		</dependency>
+		
+ - lw get a3ml now run l ay api hay2oly ( unauthoruized ) ma7tag username w possword
+		
+ Default userName : user 
+ 
+ Using generated security password: 354bd808-6534-42ec-97fa-e618d0e06e1d   >>>> da byzer fe el log lma a3ml run 
+ 
+ 
+ 
+ 
+ --------------------------------- 
+ tyb lw ana ma7tag athbt userName and password 
+   
+   
+ 1- in application.properities 
+    
+	spring.security.user.name=mina
+	spring.security.user.password=mina123
+	
+	
+	

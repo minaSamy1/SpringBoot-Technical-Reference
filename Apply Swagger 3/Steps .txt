@@ -1,0 +1,86 @@
+1- in POM.xml 
+	<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-oas</artifactId>
+			<version>3.0.0</version>
+	</dependency>
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger-ui</artifactId>
+			<version>3.0.0</version>
+		</dependency>
+	<dependency>
+       		 <groupId>org.springdoc</groupId>
+        	<artifactId>springdoc-openapi-ui</artifactId>
+       		 <version>1.5.12</version>
+	</dependency>
+	<dependency>
+			<groupId>org.threeten</groupId>
+			<artifactId>threetenbp</artifactId>
+			<version>1.5.1</version>
+	</dependency>
+		
+
+********************************* If Use Old version fromm openapi-ui ********************************************
+
+//   Old  lead to  Invalid mapping pattern detected: /**/swagger-ui/**   
+   
+  <dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-ui</artifactId>
+    <version>1.5.2</version>
+</dependency> 
+
+solution  
+    // solve by add  in  application.properities   spring.mvc.pathmatch.matching-strategy = ANT_PATH_MATCHER
+
+
+****************************************************************************
+2- class configuration
+
+package eg.com.allianz.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import springfox.documentation.builders.ApiInfoBuilder;
+import springfox.documentation.service.ApiInfo;
+
+import springfox.documentation.service.Contact;
+
+import springfox.documentation.spi.DocumentationType;
+
+import springfox.documentation.spring.web.plugins.Docket;
+
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.info.License;
+
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.SpringCodegen", date = "2021-08-29T10:01:31.436Z[GMT]")
+@Configuration
+public class SwaggerConfiguration {
+
+	@Bean
+	public Docket customImplementation() {
+		return new Docket(DocumentationType.SPRING_WEB).select()
+
+				.build().directModelSubstitute(org.threeten.bp.LocalDate.class, java.sql.Date.class)
+				.directModelSubstitute(org.threeten.bp.OffsetDateTime.class, java.util.Date.class).apiInfo(apiInfo());
+	}
+
+	ApiInfo apiInfo() {
+		return new ApiInfoBuilder().title("Allianz Customer Portal API Specification").description(
+				"Customer Portal API is a unified API for Customer Portal Web App and Cross-Platform Mobile App (iOS & Android)")
+				.license("").licenseUrl("http://unlicense.org").termsOfServiceUrl("").version("2.1.0")
+				.contact(new Contact("", "", "yahya.elharony@webkeyz.com")).build();
+	}
+
+	@Bean
+	public OpenAPI openApi() {
+		return new OpenAPI().info(new Info().title("Allianz Customer Portal API Specification").description(
+				"Customer Portal API is a unified API for Customer Portal Web App and Cross-Platform Mobile App (iOS & Android)")
+				.termsOfService("").version("2.1.0").license(new License().name("").url("http://unlicense.org"))
+				.contact(new io.swagger.v3.oas.models.info.Contact().email("yahya.elharony@webkeyz.com")));
+	}
+}

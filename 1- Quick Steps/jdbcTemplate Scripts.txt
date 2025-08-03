@@ -1,0 +1,25 @@
+- to return arraylist of data
+
+List<Goverments> list = jdbcTemplateNonLife.query(sql,BeanPropertyRowMapper.newInstance(Goverments.class));
+
+-----------------------------------------------------------------------------------------------
+
+to return object of Class 
+				
+
+
+
+InvestmentDetail InvestDetail = jdbcTemplateLife.queryForObject(SQl,BeanPropertyRowMapper.newInstance(InvestmentDetail.class));
+				
+
+
+
+
+
+int result = jdbcTemplate.queryForObject(
+    "SELECT COUNT(*) FROM EMPLOYEE", Integer.class);
+
+
+
+String SQL = "select CUSTOMER_PORTAL_PKG.GET_PART_ID ('"+policyRef+"',"+NationId+"') from dual";
+int result = jdbcTemplateLife.queryForObject(SQL, Integer.class)

@@ -1,0 +1,102 @@
+ 1- tyb ana hna 3awez atklm 3n en lw 3ndy form ( feha mathln inputText , radio , selectOption, Check)  3awez ashel kol el data elly feha 
+     w a7otha fe ( object )  w el object data a2der ma4y beha w ana ray7 3al ay page 
+	   - tyb ana a3ml el kalm da ezy 
+	    1. Create Student class    (  Object ) 
+				  public class Student {
+									private String firstName;
+									private String lastName;
+							   }
+		2. Create Student controller class   ( which contain the Api which return the webpage  and other api to nevigate to other page)
+		      @GetMapping("/showStudent")
+				public String showStudent(Model theModel) {
+					theModel.addAttribute("student", new Student());  /// da mandatory 3al4n 3al4n a3ml create ll saf7a w hea shyle el object 
+					return "show-student";
+				}
+
+		3. Create HTML form    ( first web page which will have the Form )
+		<form th:action="@{/processStudent}" th:object="${student}" name="student" method="POST">
+				firstName <input type="text" th:field="*{firstName}"/>
+				<br> <br>
+				lastName <input type="text" th:field="*{lastName}"/>
+				<br> <br>
+			    <input type="submit" value="submit">
+         </form>
+		4. Create form processing code   ( second api )
+		     @PostMapping("/processStudent")
+			public String processDate(@ModelAttribute("student") Student theStudent) {
+				System.out.println(" student " + theStudent.getFirstName());
+				return "process-student";
+    }
+		5. Create confirmation page  ( second page will print value of all attribute in Object )
+	            first name: <span th:text="  ${student.firstName}" class="funny"></span>
+			       <br> <br>
+		     	last name : <span th:text="  ${student.lastName}" class="funny"></span>
+				
+				
+
+---------------------------------- phase two  ------------------------------------
+- 3awzen nst5dm el other input ze selectItem , Checkbox, RadioButton 
+   bs ana 3awz a5l math el values bt3tha tkon generic y3ny mathln gayha mn DB aw application properites 
+   ma3na kda ana m7tag amla el values bt3ty fe el model abl ma aft7 el saf7a 
+   nafs fkrt w ana baft7 el saf7ha bakon ba7ot fe model ( Student )
+   
+      1- define list values in application properties
+       2- read thoes value in Controller by using @Value
+	   3- add the value to mode 
+	   4- create HTML for componet and read value from model and add the value select in Object 
+	       so each component we create we must add new attribute  map to Student object
+	   5-read the new submitted values in second page
+		   
++ implemention  
+ 1- define list values in application properties 
+		   countries=Brazil,France,Germany,India,Mexico,Spain,United States    ## select on choice
+			languages= java,Go,Perl,C++                                        ## Radio
+			operatingSystem= windows,Lunix,Mac                                 ## checkBox
+			
+2-read thoes value in Controller by using @Value
+		 @Value("${countries}")
+			private List<String> countries;
+		@Value("${languages}")
+			private List<String> langs;
+		@Value("${operatingSystem}")
+			private List<String> os;
+		
+3- add the value to mode 	
+   @GetMapping("/showStudent")
+    public String showStudent(Model theModel) {
+        ///  System.out.println(countries.get[0]);
+        theModel.addAttribute("student", new Student());
+        theModel.addAttribute("countries", countries);
+        theModel.addAttribute("langs", langs);
+        theModel.addAttribute("os", os);
+        return "show-student";
+    }
+	
+ 4- create HTML for componet and read value from model and add the value select in Object 
+	       so each component we create we must add new attribute  map to Student object
+		   
+ </select>
+    Country Dynamic :<select th:field="*{country}">
+    <option th:each=" item : ${countries}" th:value="${item}" th:text="${item}"></option>
+</select>
+
+    <br> <br>
+    favariot programming Dynamic
+ <input type="radio" th:each="item :${langs}" th:field="*{programmingLang}" th:value="${item}"
+           th:text="${item}"> </input>
+
+    <br> <br>
+		Operating System Dynamic
+  <input type="checkbox"  th:field="*{os}"   th:each=" item : ${os}"  th:value="${item}" th:text="${item}"> </input>
+
+
+5-read the new submitted values in second page
+  country: <span th:text="${student.country}" class="funny"></span>
+		<br> <br>
+programming: <span th:text="${student.programmingLang}" class="funny"></span>
+		<br> <br>
+operating System :
+<ul>
+    <li th:each=" item :${student.os}" th:text="${item}"/>
+	
+

@@ -1,0 +1,71 @@
+1- add depenecny in POM 
+
+			<dependency>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-starter-security</artifactId>
+				</dependency>
+		- lw get a3ml now run l ay api hay2oly ( unauthoruized ) ma7tag username w possword
+		
+ Default userName : user 
+ Using generated security password: 354bd808-6534-42ec-97fa-e618d0e06e1d   >>>> da byzer fe el log lma a3ml run 
+ 
+ --------------------------------- 
+ tyb lw ana ma7tag athbt userName and password 
+  
+ 1- in application.properities  
+			spring.security.user.name=mina
+			spring.security.user.password=mina123
+	
+				  ----------------------------------------------------------------
+2- create configuration class 
+     - the core function for this class to authenicate the user  there are 3 type for authentication  
+	                 - define user Static in Code
+					 - load and check the user from DB but must data base have the table which spring already know it ( USERS , AUTHORITIES)
+					 - load and check from custom table which spring not know it ( members , roles )
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public InMemoryUserDetailsManager getUserDetails() {
+        UserDetails john = User.builder().username("john").password("{noop}test123").roles("EMPLOYEE").build();
+        UserDetails mina = User.builder().username("mina").password("{noop}test123").roles("MANAGER").build();
+        UserDetails heln = User.builder().username("heln").password("{noop}test123").roles("ADMIN").build();
+        return new InMemoryUserDetailsManager(john, mina, heln);
+
+    }
+    /// database already have the two tables  ( USERS , AUTHORITIES)
+	// it work with both securtiy password {noop}test123   OR  {bcrypt}$2a$04$KXP9PsS7tASGsZeQVFK79Oosg/0/bfckiOEiqEkNUOh
+    @Bean
+    public UserDetailsManager userDetailsManager(DataSource dataSource) {
+        return new JdbcUserDetailsManager(dataSource);
+    }
+
+      /// here we tried to authinticate from others ( Custom)  table
+    @Bean
+    public UserDetailsManager userDetailsManager(DataSource dataSource) {
+        JdbcUserDetailsManager theUserDetailsManager = new JdbcUserDetailsManager(dataSource);
+        theUserDetailsManager
+                .setUsersByUsernameQuery("select USERNAME, password, ENABLED from members where USERNAME=?");
+        theUserDetailsManager
+                .setAuthoritiesByUsernameQuery("select USERNAME, role from rolse where USERNAME=?");
+        return theUserDetailsManager;
+    }
+
+            /// here we set and apply security which one role should able to run this api
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(configurer ->
+                configurer
+                        .antMatchers(HttpMethod.GET, "/api/employees").hasRole("EMPLOYEE")
+                        .antMatchers(HttpMethod.GET, "/api/employees/**").hasRole("MANAGER")
+                        .antMatchers(HttpMethod.POST, "/api/employees").hasRole("MANAGER")
+                        .antMatchers(HttpMethod.PUT, "/api/employees").hasRole("MANAGER")
+                        .antMatchers(HttpMethod.DELETE, "/api/employees/**").hasRole("ADMIN"));
+// use HTTP Basic authentication
+        http.httpBasic(Customizer.withDefaults());
+        // disable Cross Site Request Forgery (CSRF)
+        http.csrf(csrf -> csrf.disable());  // it's important to disable to make other http request such deleted put ....
+        return http.build();
+    }
+
+}

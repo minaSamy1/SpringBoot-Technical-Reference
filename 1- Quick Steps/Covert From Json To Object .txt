@@ -1,0 +1,8 @@
+                       GsonBuilder gsonBuilder = new GsonBuilder();
+					Gson g = gsonBuilder.create();
+					String jsonData = Repo.getAccidentData(fnolId); /// return Json
+					System.out.println(" jsonData > " + jsonData);
+
+				ClaimAccidentDetails claimData = g.fromJson(jsonData, ClaimAccidentDetails.class);
+
+=================================================================================================================

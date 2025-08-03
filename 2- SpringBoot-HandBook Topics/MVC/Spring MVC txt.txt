@@ -1,0 +1,96 @@
+1- create Api to return with html page and reading date from api 
+             - api add attribute in model which can acces it in html
+
+           @GetMapping("/hello")
+    public String sayHello(Model theModel) {
+        System.out.println(" enter herererere");
+        theModel.addAttribute("SysDate", new java.util.Date());
+
+        return "helloworld";
+    }
+				
+				<!DOCTYPE HTML>
+			<html xmlns:th="http://www.thymeleaf.org">
+			<link rel="stylesheet" th:href="@{/css/demo.css}" />
+			<head>
+				<title>Thymeleaf Demo</title>
+			</head>
+
+			<body>
+
+			<p th:text="'Time on the server is ' + ${SysDate}" class="funny" />
+
+			</body>
+			</html>
+     --------------------------------------------------------------------------------
+
+2- create api >> which direct to open page have ( Form Data )  
+
+ @RequestMapping("/showForm")
+    public String showForm() {
+
+        return "showForm";
+    }
+	<!DOCTYPE html>
+	<html lang="en">
+	<head>
+	 <meta charset="UTF-8">
+	  <title>Hello World -inputForm</title>
+		</head>
+		<body>
+				
+		<form th:action="@{/proceesFormV3}" method="GET">
+					<input type="text"  name="studentName" placeholder="enter sutdent name">
+					<input type="submit">
+		</form>
+		   </body>
+		</html>
+				
+	  
+	
+	<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" th:href="@{/css/demo.css}"/>
+<head>
+    <title>Thymeleaf Demo</title>
+</head>
+
+<body>
+<p th:text="'Welcome Student ' + ${param.studentName}" class="funny"/>
+<p th:text="'Read value from HttpRequest and put in Model Welcome Student ' + ${message}" class="funny"/>
+<p th:text="'Read value from @RequestParam and put in Model Welcome Student ' + ${message}" class="funny"/>
+</body>
+</html>
+
+
+
+
+                     ------------------------------------ ways of data binding  in HTML ------------------
++ we need after the user enter value of StudentName need to GO other  API
+    and in this api we can read value by many ways    for Data binding
+	    1- reading direct from param attribute with out anyoperation form controller 
+		     <p th:text="'Welcome Student ' + ${param.studentName}" class="funny"/>
+	   2-  HttpServletRequest
+	    @RequestMapping("/proceesFormV2")
+    public String proceesFormVersionTwo(HttpServletRequest request, Model model) {
+        String StudentName = (String) request.getParameter("studentName");
+        System.out.println(" herere " + StudentName);
+        String result = StudentName.toUpperCase();
+
+        model.addAttribute("message", result);
+
+        return "helloworld";
+    }
+	3- @RequestParma
+	        @GetMapping("/proceesFormV3")
+    public String proceesFormVersionThree(@RequestParam("studentName") String studentName, Model model) {
+        ///    String StudentName= (String) request.getParameter("studentName");
+        System.out.println(" herere " + studentName);
+        String result = studentName.toUpperCase();
+
+        model.addAttribute("message", result);
+
+        return "helloworld";
+    }
+	
+	

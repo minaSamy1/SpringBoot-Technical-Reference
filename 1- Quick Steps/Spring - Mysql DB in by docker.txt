@@ -1,0 +1,38 @@
+1- running docker image mysql 
+    docker run --name mysql-container -e MYSQL_ROOT_PASSWORD=root -d -p 3306:3306 mysql:latest
+	
+	
+	note : 
+	   port : 3306
+	   username : root
+	   password: root
+	
+
+2- check the log ot make sure it started 
+   docker logs mysql-container
+   
+3- you can run mysql commandline inside the container
+    
+	  docker exec -it  mysql-container mysql -u root -p
+	  
+	  
+	can write cmd  
+	   show databases ;
+	   show tables ;
+	   
+	   
+4- connection to workbench  
+    host:  127.0.0.1
+	port: 3306
+	username: root
+	
+	
+5- connecting to spring boot 
+                 ## where ( mydata )  is database name 
+		 spring.datasource.url=jdbc:mysql://127.0.0.1:3306/mydata?useSSL=false&serverTimezone=UTC
+		spring.datasource.username=root
+		spring.datasource.password=my_password
+		spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+		spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect
+		spring.jpa.hibernate.ddl-auto=update    ## for creating the table while the app starting
+		spring.jpa.show-sql=true

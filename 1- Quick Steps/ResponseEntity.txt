@@ -1,0 +1,55 @@
+ResponseEntity<CustomerProfileResponse>(HttpStatus.BAD_REQUEST);
+ ResponseEntity<CustomerProfileResponse>(response, HttpStatus.OK);
+return new ResponseEntity<CustomerProfileResponse>(HttpStatus.BAD_REQUEST);
+
+
+---- Common  
+  		return new ResponseEntity<Object>(response, HttpStatus.OK);
+		return new ResponseEntity<Object>(null, HttpStatus.OK);
+
+200 OK
+201 Created
+202 Accepted
+400	Bad Request	
+401	Unauthorized	
+403	Forbidden	
+404	Not Found	
+405	Method Not Allowed	The HTTP method in the request was not supported by the resource. For example, the DELETE method cannot be used with the Agent API.
+500	Internal Server Error	
+503	Service Unavailable	The server was unavailable
+
+CustomerProfileResponse   ( class )
+	private String message;
+         private int status;
+        private FullCutomerData data;
+   	
+		private String customerName;
+		private String customerNameAr;
+		private String customerBirthday;
+		private int partId;
+		private boolean customerHasOffer = false;
+		private String customerHomePhone;
+		private String customerPersonalPhone;
+		private String customerEmail;
+		private String customerAddress;
+		private String customerAddressAr
+		private String customerConsentYn = "N";
+    
+
+
+{
+    "message": "Profile returned successfully",
+    "status": 200,
+    "data": {
+        "customerName": "Ragab Mahmoud Hafez Aboul Nabayel",
+        "customerNameAr": "رجب محمود حافظ ابو النبايل",
+        "customerBirthday": "12/02/1956",
+        "partId": 52620,
+        "customerHasOffer": false,
+        "customerHomePhone": "0212345679",
+        "customerPersonalPhone": "01276904510",
+        "customerEmail": "mina.fayez@allianz.com.eg",
+        "customerAddress": "???",
+        "customerAddressAr": "???"
+    }
+}

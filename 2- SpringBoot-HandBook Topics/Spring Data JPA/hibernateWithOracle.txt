@@ -1,0 +1,113 @@
+
+1- in pom.xml
+
+		<dependency>
+			<groupId>com.oracle.database.jdbc</groupId>
+			<artifactId>ojdbc8</artifactId>
+			<version>12.2.0.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+
+		</dependency> 
+
+
+-------------------------------------------------------------------
+
+2-application.properities
+
+  
+spring.datasource.url=jdbc:oracle:thin:@192.168.111.42:1521/opusltst
+spring.datasource.username=customer
+spring.datasource.password=cust
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+
+
+## Configure hibernate to " create " it mean when app run drop all table and then Create table
+##  " update " it mean when app run if table not exist create it and table already exist keep the old data
+spring.jpa.hibernate.ddl-auto=update
+
+
+
+----------------------------------------------------------------
+3- Dao Implemnt all method  
+
+
+
+package com.example.studySpring.dao;
+
+import com.example.studySpring.entity.Student;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
+import javax.transaction.Transactional;
+import java.util.List;
+//import jakarta.persistence.EntityManager;
+///import javax.persistence.EntityManager;
+
+@Repository
+
+public class StudentDaoImpl implements StudentDAO {
+
+    private EntityManager entityManager;
+
+    @Autowired   /// consutructor Inject
+    public StudentDaoImpl(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
+
+    @Override
+    @Transactional
+    ///
+    public void save(Student s) {
+        entityManager.persist(s);
+    }
+
+    @Override
+    public Student findById(int id) {
+        return entityManager.find(Student.class, id);
+    }
+
+    @Override
+    public List<Student> findall() {
+
+        TypedQuery<Student> stud = entityManager.createQuery("from Student", Student.class);
+
+        /// TypedQuery<Student> stud = entityManager.createQuery("from Student order by lastName desc", Student.class);
+        return stud.getResultList();
+    }
+
+    @Override
+    public List<Student> findByLastName(String lastName) {
+
+        TypedQuery<Student> query = entityManager.createQuery("from Student where lastName=:theLast", Student.class);
+        query.setParameter("theLast", lastName);
+        return query.getResultList();
+    }
+
+    @Override
+    @Transactional
+    public void update(Student s) {
+   /// custom  Update Query
+       // int num = entityManager.createQuery("update Student set lastName='hello'").executeUpdate();
+
+
+        entityManager.merge(s);
+    }
+
+
+    @Override
+    @Transactional
+    public void delete( int id ) {
+/// custom  Update Query
+    //    int num = entityManager.createQuery("delete Student where lastName='samy'").executeUpdate();
+
+        // delete Object
+        Student s = entityManager.find(Student.class, id);
+      //  Student attachedStudent = entityManager.merge(s);
+        entityManager.remove(s);
+    }
+}

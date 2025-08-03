@@ -1,0 +1,28 @@
+1- using Jackson 
+
+		ObjectMapper objectMapper = new ObjectMapper();
+		String json;
+		try {
+			json = objectMapper.writeValueAsString(Jsondata);
+
+			System.out.println("print with Jackson /////////////  " + json);
+		} catch (JsonProcessingException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+
+--- will print object same as Set and same as @jsonProperty
+
+
+
+------------------------------------------------------------------------------
+
+               GsonBuilder gsonBuilder2 = new GsonBuilder();
+		Gson gg = gsonBuilder2.create();
+		System.out.println(" >>>>>>  " + gg.toJson(Jsondata));
+-- will print json if the property same as property name in class if we set in json object property in name of jsonpropert 
+    Gson builder can't get this proprty and print it.
+it print only property == property name in class
+
+
+

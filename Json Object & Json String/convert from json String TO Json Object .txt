@@ -1,0 +1,69 @@
+1- using Jackson   :
+ this map the json String to json Object with same attribute in case you using @jsonProperty
+ Note:  lazm ykon el class feha kol el properites elly gayha fe el json lw fe wa7da missing el haygeb error
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class JsonConverter {
+    public static void main(String[] args) {
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try {
+            // JSON string
+            String jsonString = "{"LineOFBussiness":"Sample Line of Business"}";
+
+            // Convert JSON string to object of class Product
+            Product objectA = objectMapper.readValue(jsonString, Product.class);
+
+            // Access the property in objectA
+            String lineOfBusiness = Product.getLineOFBussiness();
+            System.out.println("Line of Business: " + lineOfBusiness);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+----------------------------------------------------------------------------------------------
+2- using Gson Builder   : will map to class as the property name not depend on @jsonProperty
+GsonBuilder gsonBuilder2 = new GsonBuilder();
+		Gson gg = gsonBuilder2.create();
+		UploadDataApiBody obj = gg.fromJson(Repo.getJson(id), UploadDataApiBody.class);
+		
+		
+ ///////////// NOTES //////////////////		
+		after convert string to object and then try to print it as json will find empty
+		json in case using json property will get data object as  null
+                  {
+  "project": "AZ_MENA",
+  "survey": "VoC",
+  "xchng_category": "SAMPLE_DATA",
+  "data": [
+    {
+      "UID": "230_30_4128646",
+      "Journey": "3",
+      "SubJourney": "30",
+	  }
+	]
+	}
+		
+	obj by GSon {"project":"AZ_MENA","survey":"VoC","xchng_category":"SAMPLE_DATA","data":[{}]}  
+	
+	
+	
+	but incase set the property same as properrty in Class will print it 
+	
+	                  {
+  "project": "AZ_MENA",
+  "survey": "VoC",
+  "xchng_category": "SAMPLE_DATA",
+  "data": [
+    {
+      "uid": "230_30_4128646",
+      "journey": "3",
+      "subJourney": "30",
+	  }
+	]
+	}
+	
+	obj by GSon {"project":"AZ_MENA","survey":"VoC","xchng_category":"SAMPLE_DATA","data":[{"uid": "230_30_4128646", "journey": "3",}]}  

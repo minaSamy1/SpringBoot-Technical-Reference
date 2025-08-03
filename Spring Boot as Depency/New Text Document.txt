@@ -1,0 +1,110 @@
+- Spring Boot A   ( which Will Contain other spring App as depency  )
+
+  1- to import Project as depency 
+  	<dependency>
+			<groupId>com.example</groupId>
+			<artifactId>ApplicationB</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+		</dependency>
+
+ 2- make claan and Install for maven : then the Jar file will added in MavenLibray with .class for each java class in project B
+
+3- to start Call any Function from Project B 
+   Must 
+     1- import the package of the project 
+                   import com.example.ApplicationB.ControllerB;
+     2- Component Scan for this class in Spring App B 
+           @ComponentScan({"com.example.ApplicationB"})
+     3- Coding 
+           @Autowired
+   private ControllerB cc;   // now you have instance from class and able to call any mehtod 
+
+
+
+
+Example Code  : 
+package com.example.demo;
+import com.example.ApplicationB.ControllerB;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+@ComponentScan({"com.example.ApplicationB"})
+@RestController
+public class Controller {
+
+
+ @Autowired
+   private ControllerB cc;
+
+    @GetMapping("/get")
+    public String GetApi()
+    {
+
+        cc.test();
+
+
+       System.out.println( ControllerB.getB());
+
+        return " Wecolme from Application A";
+
+    }
+}
+  -----------------------------------------------------------------------------------------------------------------
+
+
+-Spring Boot B ( which will work as depency for any other Project )
+
+ configuration  
+   1- POM.xml  
+           config of project which we will use 
+            	<groupId>com.example</groupId>
+		<artifactId>ApplicationB</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<packaging>jar</packaging>
+		<name>ApplicationB</name>    
+
+
+         1- must extract as JAR  to be Inclued 
+  			<packaging>jar</packaging>
+         2- must add plugin 
+
+           <build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<classifier>exec</classifier>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+
+ if you have any Java Class have method  
+
+	
+
+package com.example.ApplicationB;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Component
+public class ControllerB {
+
+public void test()
+{
+
+    System.out.println(" welcome Test ");
+}
+
+    public static String getB()
+    {
+
+        return " Weclome From Application B ";
+
+    }
+}

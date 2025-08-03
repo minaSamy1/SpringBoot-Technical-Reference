@@ -1,0 +1,41 @@
+1- creat the class for body Attribute 
+   with setter and getter  method 
+
+class Name : SendVerificationCode
+	    private Integer partId;
+	   private String phone;
+	    private String lang;
+
+
+
+2- create the post API  and know the way recive the body  ( throw the fet method)
+
+@PostMapping("/sendVerficationPhone")
+	public String sendVerficationCodeForPhone(@RequestBody SendVerificationCode sendVerificationCode) {
+		System.out.print(">>>>>>>>>>>>>>>>>> ");
+		List<String> list = customerProfileRepo.sendVerficationCodeForPhone(sendVerificationCode.getPartId(),
+				sendVerificationCode.getPhone(), sendVerificationCode.getLang());
+		System.out.print("List 0 " + list.get(0));
+		System.out.print("List 1 " + list.get(1));
+		if (list.get(1).equalsIgnoreCase("SUCESS")) {
+			return "Verification Code sent successfully";
+		}
+		return "Faild";
+
+	}
+
+
+
+Testing 
+
+http://localhost:8081/profile/sendVerficationPhone
+
+body Row :   ( in form set contentType : applicationJson)
+
+
+{
+  "lang": "EN",
+  "partId":767815,
+  "phone": "01276904510"
+}
+

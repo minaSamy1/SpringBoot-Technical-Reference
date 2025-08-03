@@ -1,0 +1,50 @@
+	/// Login
+		RestTemplate restTemplate = new RestTemplate();
+		final String loginUrl = "https://apistore.eu.mcx.cloud/apistore/login";
+
+/// preparing body of post request  by create object   {  "username":"AZ_MENA",  "password":"Kl38-GbA29_jGbNaq92b" }
+   
+    
+		LoginBody loginObject = new LoginBody("AZ_MENA", "Kl38-GbA29_jGbNaq92b");
+  /// addding Header
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("X-Parse-Application-Id", "MCXAPIStore");
+		headers.set("X-Parse-Client-Key", "uNlkerLiI2LJXEWG5JjsxO0ecWCEJaop");
+		headers.set("X-Parse-Revocable-Session", "1");
+
+     // consider adding request header with body 
+		HttpEntity<LoginBody> request = new HttpEntity<>(loginObject, headers);
+
+		ResponseEntity<String> loginApiResponse = restTemplate.postForEntity(loginUrl, request, String.class);
+		
+		//System.out.println(" >>>>>> back " + loginApiResponse.getStatusCode());
+		//System.out.println(" >>>>>> back " + loginApiResponse.getBody());
+
+
+----------------------------------------------------------------------------------------------------------
+ 
+1- post APi with no body  only header 
+   	HttpHeaders logoutHeaders = new HttpHeaders();
+				logoutHeaders.set("X-Parse-Application-Id", "MCXAPIStore");
+				logoutHeaders.set("X-Parse-Client-Key", "uNlkerLiI2LJXEWG5JjsxO0ecWCEJaop");
+				logoutHeaders.set("X-Parse-Session-Token", SessionToken);
+				 
+				/// create Empty body
+				HttpEntity<String> logoutRequest = new HttpEntity<>(null,uploadHeaders);
+				ResponseEntity<String> logoutApiResponse = restTemplate.postForEntity(logoutUrl,logoutRequest, String.class);
+				System.out.println(" >>>>>> logoutApiResponse " + logoutApiResponse.getStatusCode());
+				System.out.println(" >>>>>> logoutApiResponse " + logoutApiResponse.getBody());
+
+
+--------------------------------------------------------------------------------------------------------------------------
+
+2-Post Api with data come from paramter  ( @requestBody )
+
+HttpEntity<uploadData> uploadRequest = new HttpEntity<>(Jsondata, uploadHeaders);
+
+uploadData >>> its a class with have property whic post it 
+
+	private String project;
+	private String survey;
+	private String xchng_category;
+	private List<queryData> data;

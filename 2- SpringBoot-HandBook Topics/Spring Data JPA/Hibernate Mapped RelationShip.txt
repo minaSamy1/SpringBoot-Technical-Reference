@@ -1,0 +1,237 @@
+
+                      ----- when laod Master Table Read Details -------------------
+1- One to One  
+    used in Master table and Get Object from Other Table 
+	this will create FK relation in DB 
+	which main if we get row from master Table Go to get Detail row for this Table 
+	
+	@OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "instructor_detail_id")  // this will create new colum in table and make FK relation
+    private InstructorDetail instructorDetail;
+
+       [
+    {
+        "id": 4,
+        "firstName": "mk ",
+        "lastName": "BH",
+        "instructorDetail": {
+            "id": 1,
+            "youtubeChannel": "youtube",
+            "hobby": "praying"
+        }
+    }
+]
+VERY VERY VERY Important Notes
+
+Cascade Types   ( responsibe for the relation between the maste and details tables )
+		PERSIST ....>  If entity is persisted / saved, related entity will also be persisted
+		REMOVE  ....> If entity is removed / deleted, related entity will also be deleted
+		REFRESH ....> If entity is refreshed, related entity will also be refreshed
+		DETACH ....> If entity is detached (not associated w/ session), then related entity will also be detached
+		MERGE ....> If entity is merged, then related entity will also be merged
+		ALL    ....> All of above cascade types
+ you must with each Mapping Anniotation decide what the Cascade you want to use .
+ 
+ 
+		
+Fetch Types: Eager vs Lazy Loading
+	• When we fetch / retrieve data, should we retrieve EVERYTHING?
+	• Eager will retrieve everything
+	• Lazy will retrieve on request   ( Lazy loading will load the main entity first)
+	
+	
+	 
+	------------------------ When Read Detail Row and Need to Get the Master Row  Bi- Direction   -------------
+	
+	i need if get the detail row read the master Row 
+	i mean if i get the instructor Detail need also to get the instructor info 
+	so we will make this relation on the Detail table as we need to back the Object from the master Row 
+	
+	
+	  @OneToOne(mappedBy = "instructorDetail")  ///  instructorDetail is the namve of property in Master Tabel  becasue it contain the FK and so through it we can get the id of master
+        private Instructor instructor;
+		
+		
+		[
+    {
+        "id": 4,
+        "youtubeChannel": "youtube",
+        "hobby": "praying Tsb7a",
+        "instructor": {                                         ......... the Master Row 
+            "id": 6,
+            "firstName": "RTs ",
+            "lastName": "AD"
+        }
+    }
+]
+    - kindly note if yoy need to remove the detail without remove the master row 
+	   /// this not include the casecade.Type Delete it mean when we delete instructor details will not remove from instructor
+    @OneToOne(mappedBy = "instructorDetails",cascade = {CascadeType.DETACH ,CascadeType.MERGE, CascadeType.PERSIST,CascadeType.REFRESH})
+    private Instructor instructor;
+
+
+
+kindly note when i call to get detail it enter me in infinte Loop becasue he got the instructor Object and inside instructor Object load the Instructor Detail which inside the 
+the detail instructor so i back to instructor Class and Mark the instructorDetail @jsonignore
+	
+	  --------------------------------                    -----------------------------------------------------------------------------------------
+	                   ------------------------ One to Many ---------------------------
+					   
+		instructor Vs Course
+	instructor >>> have many course 
+	
+	
+	so in Cousre Entity 
+	
+	  @Entity
+  @Table(name="course")
+ public class Course {
+…
+		@ManyToOne
+		@JoinColumn(name="instructor_id")
+		  private Instructor instructor;
+		
+		
+		
+	- and in instructor Class we cas say    ( instructor have many Course  " one to many " )
+	
+	@OneToMany(mappedBy="instructor")                       //// where keyword is the same Course entity
+
+	    private List<Course> courses;
+		
+		
+	+ Its working well but it enter to loop when load instructor load course and course load instructor .....  so we use @jsonigonre 
+	- we know about
+	
+	How to Avoid the Infinite Loop While Returning Instructor Details
+		You can solve this issue by using a combination of the following strategies:
+
+		Use DTOs (Data Transfer Objects) to control the data returned by your API.
+		Use @JsonManagedReference and @JsonBackReference for proper serialization.
+		Lazy Loading: Make sure that your instructor information is loaded only when needed (e.g., by using @ManyToOne(fetch = FetchType.LAZY)), and not when the entire entity is fetched.
+		
+		
+		[
+    {
+        "id": 4,
+        "youtubeChannel": "youtube",
+        "hobby": "praying Tsb7a",
+        "instructor": {
+            "id": 6,
+            "firstName": "RTs ",
+            "lastName": "AD",
+            "courses": [                        /// May 
+                {
+                    "id": 1,
+                    "title": "spring"
+                },
+                {
+                    "id": 2,
+                    "title": "Java"
+                },
+                {
+                    "id": 3,
+                    "title": "Oop"
+                }
+            ]
+        }
+    }
+]         ------------------------------------------------    Many to Many     --------------------------
+
+    student >> can have many course
+	course  >>> have many student 
+	
+	
+so if get student i need to get list of his course 
+   if get the course i need to get list of student 
+   
+   
+   in case our relation is Many to Many so we neet Third table contain FK from each table
+   
+   CREATE TABLE `course_student` (
+…
+			CONSTRAINT `FK_COURSE_05`
+			FOREIGN KEY (`course_id`)
+			REFERENCES `course` (`id`),
+			CONSTRAINT `FK_STUDENT`
+			FOREIGN KEY (`student_id`)
+			REFERENCES `student` (`id`)
+			…
+);
+
+
+
+- lets Start 
+
+- Cousrse Entity have Many Student
+
+   @ManyToMany
+		@JoinTable(
+		name="course_student",                ..... > table exist in DB
+		joinColumns=@JoinColumn(name="course_id"),  .....>> FK for Course 
+		inverseJoinColumns=@JoinColumn(name="student_id")
+		)
+         private List<StudentEntity> students
+		 
+		 
+		 
+		 
+		 {
+    "id": 1,               // cours Master
+    "title": "spring",
+    "students": [               /// Student Detail
+        {
+            "id": 1,
+            "firstName": "mina",
+            "lastName": "sevo"
+        },
+        {
+            "id": 2,
+            "firstName": "marco",
+            "lastName": "samy"
+        }
+    ]
+}
+
+
+- in Student 
+
+
+ @ManyToMany
+		@JoinTable(
+		name="course_student",                ..... > table exist in DB
+		joinColumns=@JoinColumn(student_id),  .....>> FK for Id of this entity
+		inverseJoinColumns=@JoinColumn(name="course_id")
+		)
+         private List<Student> students
+		 
+		 
+		 
+ {
+        "id": 2,
+        "firstName": "marco",
+        "lastName": "samy",
+        "courses": [                    /// course as details
+            {
+                "id": 1,
+                "title": "spring"
+            },
+            {
+                "id": 2,
+                "title": "Java"
+            }
+        ]
+    }
+	
+	
+	notes:
+	@joinColum ..> use to create new colum in the  ( Table)  based the entity class 
+	                if i write @joinColum(name="xe") in class Student >>>> hibernate will create new Colum in Table student with name xe and make it FK for the Master 
+	@JoinTable ..> use to create new table with the two FK colum based the name you want 
+	
+	   name >> to name the thing you want based the annioation you used 
+	           for Example if i use it whth @joinColum(name="book_id)  to rename the colum 
+			                                 @JoinTable(name="Books") to name the new table you create with books
+											 
+											 
+							

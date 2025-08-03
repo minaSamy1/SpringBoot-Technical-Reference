@@ -1,0 +1,385 @@
+Advice Types  ( adviced Method )
+• Before advice: run before the method
+• After returning advice: run after the method (success execution)
+• After throwing advice: run after method (if exception thrown)
+• After finally advice: run after the method (finally)
+• Around advice: run before and after method
+
+
+
+- Pointcut: A predicate expression for where advice should be applied
+         EX : execution(public void addAccount())
+	
+Pointcut Expression Examples
+  1-  Match on method names  in speafic class
+			• Match only addAccount() method in AccountDAO class
+			@Before("execution(public void com.luv2code.aopdemo.dao.AccountDAO.addAccount())")
+  2- Match on method names  in any class
+      @Before("execution(public void addAccount())")
+  3- Match on method names (using wildcards)
+         • Match methods starting with add in any class
+		    @Before("execution(public void add*())”)
+  4- Use wildcards on return type  ( method return with any type )
+     @Before(“execution(public * processCreditCard*())”)
+ 5- Modifier is optional … so you don’t have to list it
+    @Before(“execution(* processCreditCard*())”)
+
+
+    // Advice Types   ( @Before  ,@After returning  , @After throwing ,@After finally , @Around
+
+//@Before("execution(public void addAccount())")    //Match on method names  in any class
+//@Before("execution(public void  com.example.aop.dao.AccoutDAO.addAccount())")    //Match on method names  in speafic class
+//@Before("execution(public void  com.example.aop.dao.*.addAccount())")    //Match on method names  in speafic package
+//@Before("execution(public void add*())") //Match on method names in any class start with "add"
+//@Before("execution(public * add*())") //Match on method names in any class start with "add" and have any return type
+@Before("execution(  * add*())") //Match on method names in any class start with "add" and have any return type with any access modifier
+    public void Log() /// code of adivce methed
+    {
+        System.out.println(" in ASpect Class For loging");
+
+    }
+	
+- Parameter Pattern Wildcards 
+	• () - matches a method with no arguments    EX:  @Before("execution(public void addAccount())") 
+	• (*) - matches a method with one argument of any type   EX: @Before("execution(public void addAccount(*))") 
+	• (..) - matches a method with 0 or more arguments of any type   Ex: @Before("execution(public void addAccount(..))") 
+	------------------------------------------------------------------------------------
+	
+- Create Pointcut Declaration
+ 1- @Pointcut("execution(* com.luv2code.aopdemo.dao.*.*(..))")
+		void forDaoPackage() {}
+2- start to call it by the name of method		
+@Before("forDaoPackage()")		
+ 
+ -tyb da 7al aw sa3dny fe eh en lw 3andy akter mn method aw advice ze before w after w kolhm ana 3awzhom
+ y7sl call lehom lma andy function mo3en hal aktb el condition kol mara aked l2a 
+ ana ba3rfo ze fo2 a kol lm a7tag anfz ay method lma y7sl el condiotion da andy 3al tool
+ 
+         @Before("forDaoPackage()") // using pointCut decleration
+    public void Log() /// code of adivce methed
+    {
+        System.out.println(" in ASpect Class For loging");
+
+    }
+
+---------------------------------------------------------------------------------
+- combine PointCut ( atker mn condition y5l el method de tru )  AND (&&)   • OR (||)   • NOT (!)
+@Pointcut("execution(* com.luv2code.aopdemo.dao.*.*(..))")   /// it's appiled on any methon on dao package
+private void forDaoPackage() {}
+// create pointcut for getter methods
+@Pointcut("execution(* com.luv2code.aopdemo.dao.*.get*(..))")    /// it's applied on any method start with *get 
+private void getter() {}
+// create pointcut for setter methods
+@Pointcut("execution(* com.luv2code.aopdemo.dao.*.set*(..))")    /// it's applied on any method start with *set 
+private void setter() {}
+// combine pointcut: include package ... exclude getter/setter
+@Pointcut("forDaoPackage() && !(getter() || setter())")   /// here we said we need to apply on any method in dao
+private void forDaoPackageNoGetterSetter() {}
+
+
+  @Before( "forDaoPackage()  && !( Setter() || getter() )")
+    public void Log() /// code of adivce methe
+    {
+        System.out.println(" in ASpect Class For loging");
+
+    }
+
+
+  private void BeforeAddAccountForDemo(AccoutDAO accoutDAO) {
+      Account account = new Account();
+       accoutDAO.addAccount(account);  // here will call the advice 
+
+        account.setBankName(" BANK HSBC");// here will not call the advice 
+        System.out.println(" get "+account.getBankName());// here will not call the advice 
+
+    }
+	
+	-----------------------------------------------------------------------------------------------
+-   (AOP) Control Aspect Order : 
+  
+  
+  problem : it we have more one adviced will be applied when we call some method we need to set the order the sequence of 
+               calling advice 
+	 @Before( "forDaoPackage()  && !( Setter() || getter() )")
+    public void Log() /// code of adivce methe
+    {
+        System.out.println(" in  Log ASpect Class For loging");
+
+    }
+
+    @Before( "forDaoPackage()  )")
+    public void LogApi() /// code of adivce methe
+    {
+        System.out.println(" in LogApi ASpect Class For loging");
+
+    }
+	
+  EX:   accoutDAO.addAccount(account);  // we will call  Log and then logApi    The excpected to run logapi and then log 
+	 solution : 
+				 1-  Refactor: Place advices in separate Aspects
+				 2- Add @Order annotation to Aspects   [   Lower numbers have higher prority ]
+
+
+@Aspect
+@Component
+@Order(1)
+public class AspectSecurity {
+
+
+    @Before("com.example.aop.Aspect.AspectExpression.forDaoPackage()  )")
+    public void LogApi() /// code of adivce methe
+    {
+        System.out.println(" in LogApi ASpect Class For loging");
+
+    }
+}
+
+
+@Aspect
+@Component
+@Order(0) 
+public class MyDemoLoggingAspect {
+	
+	
+    @Before("com.example.aop.Aspect.AspectExpression.forDaoPackage()  && !( com.example.aop.Aspect.AspectExpression.Setter() ||com.example.aop.Aspect.AspectExpression.getter() )")
+    public void Log() /// code of adivce methe
+    {
+        System.out.println(" in  Log ASpect Class For loging");
+
+    }
+	
+	-----------------------------------------------------------------------------------------------------------------------------------------
+- display Method Signature & Method Arguments with JoinPoints
+        + joinPoint.getSignature().getName();
+		+Object[] args = joinPoint.getArgs();
+
+   @Before("com.example.aop.Aspect.AspectExpression.forDaoPackage()  && !( com.example.aop.Aspect.AspectExpression.Setter() ||com.example.aop.Aspect.AspectExpression.getter() )")
+    public void Log(JoinPoint joinPoint) /// code of adivce methe
+    {
+        String name = joinPoint.getSignature().getName();
+        System.out.println("Log ASpect  Read Method name " + name);
+        Object[] args = joinPoint.getArgs();
+        for (Object tempArg : args) {
+            System.out.println(" Read method paratmer Type "+tempArg);
+        }
+        System.out.println("   [First]  in  Log ASpect Class For loging");
+
+    }
+	
+	
+-------------------------------------------------------After returning advice----------------------------------------------------------------------------------
+
+1- • After returning advice: run after the method (success execution)
+
+  @After("com.example.aop.Aspect.AspectExpression.forDaoPackage()")
+    public void runAfter()
+    {
+        System.out.println( "@After Running Method in dao PKG ");
+    }
+	
+	in method in account dao
+	
+	    @Override
+    public Account afterRun() {
+
+        System.out.println(" in DAO Method After Run ");
+        return null;
+    }
+	
+	  -------------------------------------- Using  AfterReturning -----------------------------
+- tyb ana 3awez ba3d ma el method de trun fe dao and 3awez w ana fe Aspect a3ml read ll value bt3 el retun  
+                  - using @AfterReturing  and define pointcut and the returing 
+          @Override
+    public Account afterRun() {
+        System.out.println(" in DAO Method After Run ");
+        return new Account("abck","dsa");    /// return with account object 
+    } 
+	
+	
+- in aspect method             -kindly note  theResult  must be paratmer in method  ( lazm el esma elly ykon fe returning ykon haw nafs el esm ka paramter)
+  @AfterReturning(
+            pointcut = "com.example.aop.Aspect.AspectExpression.forDaoPackage()",
+            returning = "theResult"
+    )
+    public void runAfterWithResult(JoinPoint joinPoint, Account theResult) {   /// here we already know that it will return with Accout Object so we define 
+
+        System.out.println(" in Aspect @AfterReturning Running Method in dao PKG ");
+        System.out.println(" print value of return Method " + theResult);
+    }
+	
+	  --- kindly note we can modify the returned result in Aspect method 
+	  
+	  public void runAfterWithResult(JoinPoint joinPoint, Account theResult) {
+        System.out.println(" in Aspect @AfterReturning Running Method in dao PKG ");
+        System.out.println(" print value of return Method " + theResult);
+        System.out.println("/n Start change the data of object in Aspect method");
+        theResult.setBankName("SeeYooo000ou");
+    }
+	
+	
+				----------------------------  @AfterThrowing Advice-------------------------------------------	
+	- After throwing advice: run after method (if exception thrown)
+	
+	    @Override
+    public void testThrowing() {
+        System.out.println(this.getClass()+" >>>>>>  In testThrowing Method ");
+        throw  new RuntimeException(" >>>   Mina Custom Exception ");
+    }
+	
+  @AfterThrowing(
+            pointcut = "com.example.aop.Aspect.AspectExpression.throwing()",
+            throwing = "theExcep")
+    public void testThrowing(JoinPoint joinPoint, Throwable theExcep) {
+
+        System.out.println(" in Aspect Method For @AfterThrowing ");
+        System.out.println(" Aspect Read the EXception come from called method " + theExcep.getMessage());
+    }
+	 ---------------------------------------------------------  After Finally ------------------------------------------------------------------------
+-After finally advice: run after the method (finally >>> mean in execute after all ( afterReturing , afterThrowing ) it's same try catch finally  which finally must 
+       be executed in all cases 
+  The @After advice does not have access to the exception
+• If you need exception, then use @AfterThrowing advice
+• The @After advice should be able to run in the case of success or error
+• Your code should not depend on happy path or an exception
+• Logging / auditing is the easiest case here
+
+	   
+	      @After( "com.example.aop.Aspect.AspectExpression.forDaoPackage()")
+    public void testAfterAdvice() {
+
+        System.out.println(" in Aspect Method For @After finally");
+
+    }
+	
+	   private void demoForAfterfinally(AccoutDAO accoutDAO) {
+
+        accoutDAO.addAccount(new Account());
+    }
+	  
+	  ------------------------------------------------- Around Advice (ProceedingJoinPoint)----------------------------
+	-Around advice: run before and after method 
+	            and it's not mean it execute the method two time one before and one after 
+				NO it's one time  i mean it enter the around and then execute by ProceedingJoinPoint and then back on same 
+				
+				
+				[ kindly note we can control and change the result for method call inside the around and if we changed the result insde the aspect 
+				   the caller method in main class will receive the new value which we set in around advice ]
+	 public String getFortune(boolean check) {
+
+        if(check)
+        {
+            throw new RuntimeException(" get Fortune Exception ");
+        }
+
+        // simulate a delay
+
+        try {
+            TimeUnit.SECONDS.sleep(5);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        // return a fortune
+        return "Expect heavy traffic this morning";
+    }
+	
+	   @Around("execution(* com.example.aop.dao.AccountDaoImp.getFortune())")
+    public String testForAround(ProceedingJoinPoint proceedingJoinPoint)  {
+
+        long begin = System.currentTimeMillis();
+        System.out.println("in Apect  Start "+begin );
+        Object o = proceedingJoinPoint.proceed();
+        long end = System.currentTimeMillis();
+        System.out.println("in Apect  result "+o.toString() );
+        long duration = end - begin;
+        System.out.println("\n=====> Duration: " + duration + " milliseconds");
+    return o.toString();
+    }
+	
+	  --- main method 
+	private void demoForAroundHandleException(AccoutDAO accoutDAO) {
+
+        System.out.println( " Start Calling Method demoForAround ");
+        String result= accoutDAO.getFortune(false);  // this parmater will not throw exception
+        System.out.println("\nMy fortune is: " + result);
+
+        System.out.println("Finished");
+    }
+	               -----------------------------Around Handle Exception inside the Aspect ---------------------------
+	
+	
+	   - what in case inside the around aspect we call the method and it throw exception
+	    the round will try and catch the exception inside the aspect and aslo in mean app
+
+	
+	private void demoForAroundHandleException(AccoutDAO accoutDAO) {
+
+        System.out.println( " Start Calling Method demoForAround ");
+        String result= accoutDAO.getFortune(true);   //// it will lead to generate Exception
+        System.out.println("\nMy fortune is: " + result);
+
+        System.out.println("Finished");
+    }
+	
+	
+	
+	
+	
+	
+	@Around("execution(* com.example.aop.dao.AccountDaoImp.getFortune(..))")
+    public String testForAround(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
+
+        long begin = System.currentTimeMillis();
+        System.out.println("in Apect  Start " + begin);
+        Object o = null;
+
+        try {
+            o = proceedingJoinPoint.proceed();  // here handle if the called method throw exception we receive the exception and set return method to the caller 
+        } catch (Exception e) {
+            {
+// log exception
+                System.out.println("@Around advice: We have a problem " + e);
+// handle and give default fortune ... use this approach with caution
+                o = "Nothing exciting here. Move along!";
+            }
+        }
+        long end = System.currentTimeMillis();
+        System.out.println("in Apect  result " + o.toString());
+        long duration = end - begin;
+        System.out.println("\n=====> Duration: " + duration + " milliseconds");
+        return o.toString();
+    }
+	
+	
+	 ------------------------------------------------- Around Rethrow the Exception to main method -------------------
+	 - it will be the same method in Aspect but inside the catch we will throw the exception again 
+	 and in main method will add try and catch  
+	 
+	 in Aspect Class 
+	 
+				try {
+					o = proceedingJoinPoint.proceed();
+				} catch (Exception e) {
+					{
+		// log exception
+						System.out.println("@Around advice: We have a problem " + e);
+		// will rethrow the Exception
+						throw e ;
+					}
+				}
+	- in main method 
+	
+	private void demoForAroundReThrowException(AccoutDAO accoutDAO) {
+
+        System.out.println(" Start Calling Method demoForAround ");
+        String result = null;
+     //   result = accoutDAO.getFortune(true);
+        try {
+            result = accoutDAO.getFortune(true);
+        } catch (Exception e) {
+            System.out.println(" Read the exception in main method " + e.getMessage());
+        }
+        System.out.println("\nMy fortune is: " + result);
+
+        System.out.println("Finished");
+    }

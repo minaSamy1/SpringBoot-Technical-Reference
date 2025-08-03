@@ -1,0 +1,72 @@
+1- we have Two Filiter " Each Filiter In sperated package "
+2- we have Cofiguration File in Main Package  : will run the Filiter Based Patter URL "
+
+
+//
+// Source code recreated from a .class file by IntelliJ IDEA
+// (powered by FernFlower decompiler)
+//
+
+package com.example.ApplicationB;
+
+import com.example.Filiter.ApiAuthFilter2;
+import com.example.Filiter2.ApiAuthFilter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
+
+@Configuration
+@Component
+public class FilterConfig {
+    public FilterConfig() {
+    }
+
+    @Bean
+    public FilterRegistrationBean<ApiAuthFilter> filterA() {
+        FilterRegistrationBean<ApiAuthFilter> registrationBean = new FilterRegistrationBean();
+        registrationBean.setFilter(new ApiAuthFilter());
+        registrationBean.addUrlPatterns(new String[]{"/ControllerB/*"});
+        registrationBean.setOrder(1);
+        return registrationBean;
+    }
+
+    @Bean
+    public FilterRegistrationBean<ApiAuthFilter2> filterB() {
+        FilterRegistrationBean<ApiAuthFilter2> registrationBean = new FilterRegistrationBean();
+        registrationBean.setFilter(new ApiAuthFilter2());
+        registrationBean.addUrlPatterns(new String[]{"/ControllerA/*"});
+        registrationBean.setOrder(2);
+        return registrationBean;
+    }
+}
+
+
+
+
+
+
+
+
+- Till Now in my Project it Work maybe tobozz da project Na7s 
+  http://localhost:8091/ControllerB/getB
+
+in the Filiter of Spring Controller B 
+ passYN B
+ in the Filiter Enter Conditon B 
+
+
+
+- after import the project into anthor Project will fire the intgreted filiter based the Configuration 
+
+   http://localhost:8090/ControllerA/getA   >>> with Header passYn ( A)
+
+    in the Filiter of Spring Controller A
+    passYN A
+    Go to Request as authorized
+
+http://localhost:8090/ControllerA/getA   >>> with Header passYn (B)
+
+   in the Filiter of Spring Controller A
+    passYN B
+   STOP the Project 

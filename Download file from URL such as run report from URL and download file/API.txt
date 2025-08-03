@@ -1,0 +1,40 @@
+@GetMapping(path = "/downloadFile")
+	public ResponseEntity downloadFileExternalUrl(@RequestBody String URL) {
+		try {
+			System.out.println("URL >>>>>>>>>>>>>>>  " + URL);
+			// set proxy to access the url outside
+//	    	 System.setProperty("proxyHost", "192.168.0.27"); 
+//	    	 System.setProperty("proxyPort", "8888");
+			String url = URL;/// "http://192.168.111.30:9002/reports/rwservlet?REPORT=ul_retirement_en&userid=customer/cust@opusltst&DESFORMAT=PDF&DESTYPE=CACHE&Envid=EN&P_WITH_HEADER_YN=Y&P_CONTRACT_ID=4135595";
+			// String url =
+			// "http://192.168.111.30:9002/reports/rwservlet?REPORT=MOTOR_POLICY_AR&userid=customer/cust@opusntst&DESFORMAT=PDF&DESTYPE=CACHE&p_contract_id=1791918&P_INV_RES=Invoice&P_SH_COMM=YES&P_TYPE=Agent";
+		
+			RestTemplate restTemplate = new RestTemplate();
+			
+			byte[] byteContent = restTemplate.getForObject(url, String.class).getBytes(StandardCharsets.ISO_8859_1);
+			System.out.println("1111 >>>>>>>>>>>>>>>");
+			InputStream resourceInputStream = new ByteArrayInputStream(byteContent);
+			System.out.println("222222 >>>>>>>>>>>>>>>");
+			// To open the report in tab not download
+			// .header("Content-disposition", "inline; filename=" +
+			// "pdf-with-my-API_pdf-test.pdf")
+			return ResponseEntity.ok()
+					.header("Content-disposition", "attachment; filename=" + "pdf-with-my-API_pdf-test.pdf")
+					.contentType(MediaType.parseMediaType("application/pdf;")).contentLength(byteContent.length)
+					.body(new InputStreamResource(resourceInputStream));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+
+
+to download direct   we use keyWord (attachment )
+
+	.header("Content-disposition", "attachment; filename=" + "pdf-with-my-API_pdf-test.pdf")
+
+
+to Preview it in tab   we use keyword inline
+	.header("Content-disposition", "inline; filename=" + "pdf-with-my-API_pdf-test.pdf")
+
+note the file which download or preview have name    pdf-with-my-API_pdf-test.pdf

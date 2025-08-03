@@ -1,0 +1,252 @@
+1-  Get DBs  
+Enterprise admin> show dbs
+admin   112.00 KiB
+config  108.00 KiB
+local    40.00 KiB
+
+
+2- using speaific DB 
+    use admin 
+
+3- show collection in DB 
+   Enterprise admin> show collections
+			users
+			system.version
+
+3-  Insert record 
+    - to inser one document ( row )
+			db.users.insertOne({"name":"Mina" , age:54})
+			
+	- to inser many document ( rows )
+	 db.users.insertMany(  [ 
+	    { "prodId": 101, "price": 10, "quantity": 234 }
+	 ,  { "prodId": 181, "price": 6010, "quantity": 234 }
+	  ,{"id": 15 , "firstName":"mina","email":"sasa@as"}
+	 
+	 ]
+	    -------------------------- QUERYING --------------------------------
+	 
+ 4- to get all documents in collection 
+   Enterprise admin> db.users.find()
+				[
+				  { _id: ObjectId('65c4ac88e21bd89ee195b09d') },
+				  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+				  {
+					_id: ObjectId('65c4b5319ed72ea32f943c41'),
+					prodId: 101,
+					price: 10,
+					quantity: 234
+				  },
+				  {
+					_id: ObjectId('65c4b5319ed72ea32f943c42'),
+					prodId: 181,
+					price: 6010,
+					quantity: 234
+				  },
+				  {
+					_id: ObjectId('65c4b5319ed72ea32f943c43'),
+					id: 15,
+					firstName: 'mina',
+					email: 'sasa@as'
+				  }
+				]
+				
+ 5- to get first two doc 
+ Enterprise admin> db.users.find().limit(2)
+[
+  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+  {
+    _id: ObjectId('65c4b5319ed72ea32f943c41'),
+    prodId: 101,
+    price: 10,
+    quantity: 234
+  }
+]
+
+
+
+6- Sort age    ( order from greater to smaller and get first two documents )
+   Enterprise admin> db.users.find().sort({ age:-1}).limit(2)
+		[
+		  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+		  { _id: ObjectId('65c4bb089ed72ea32f943c44'), name: 'Sevooo', age: 1 }
+		]
+		
+		
+ 7- get documents which have Name Mina  ( Apply WhereClause )
+     db.users.find(  {"name": "Mina" } ) 
+	  
+	  [
+		{ _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 }
+	  ]
+	  
+ 8- need to show speaific Colum like Name Only      ( 1 Mean appear this attribute    0  mean hide it  )
+           db.users.find(  {"name": "Mina" } , {name:1 , age:1 ,_id:0 } 
+		                ) 
+						   [ { name: 'Mina', age: 54 } ]
+						   
+	  db.users.find({name:"Mina"},{_id:0})     >>> show all fields except _id
+      [ { name: 'Mina', age: 54 } ]
+	  
+	  
+	  
+	  ---------   Complex Filter Object   -----------------
+	  
+	 1- using Equal  { $eq : value }   [ where name='Mina'] 
+	 
+	   db.users.find({ name:{$eq :"Mina"} })
+		[
+			{ _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 }
+		]
+		
+		
+	2- using NotEqual  ( $ne : {value}  )    [ where name !='Mina']   will get all user except Mina
+	    [
+	  {
+	  { _id: ObjectId('65c4bb089ed72ea32f943c44'), name: 'Sevooo', age: 1 }
+	
+	]
+	
+	
+	3- using Greater { $gt : value  }    than age >5                   Will get all user have age >5
+	        db.users.find({age:{$gt :5} })
+			[
+					{ _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 }
+			]
+		+Greate than or equel   age>=5      
+		    db.users.find({ age: { $gte: 15 } })
+			
+	4-using less Than { $lt : value  }    than age <5                   Will get all user have age >5
+	          db.users.find({ age: { $lt: 15 } })
+			  
+	   	+ls than or equel   age>=5      
+		    db.users.find({ age: { $lte: 5} })
+			
+			
+	in same example greater than and less than   age>=1 and age <=55
+                  
+		Enterprise admin> db.users.find(  {age :{$gte: 1 ,$lte:55 } })
+				[
+				  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+				  { _id: ObjectId('65c4bb089ed72ea32f943c44'), name: 'Sevooo', age: 1 }
+				]	
+			Enterprise admin> db.users.find(  { age :{$gte: 1 ,$lte:55 } , name:"Mina" })    /// age>=1 and age <=55 and name=Mina
+			
+	5- get in list value       where name in ('mina', 'aas')
+	  db.users.find (  {name : {$in: ["Mina","Sevooo"]}} )
+					[
+					  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+					  { _id: ObjectId('65c4bb089ed72ea32f943c44'), name: 'Sevooo', age: 1 }
+					]
+
+
+   db.users.find (  {name : {$in: ["Mina","Sevooo"]}} , {_id:0} )
+				[ { name: 'Mina', age: 54 },
+				{ name: 'Sevooo', age: 1 } ]
+				
+				
+6-  get  other documents not in list value       where name  not in ('mina', 'aas')
+
+    db.users.find (  {name : {$nin: ["Mina","Sevooo"]}} , {_id:0} )
+			[
+					  { prodId: 101, price: 10, quantity: 234 },
+					  { prodId: 181, price: 6010, quantity: 234 },
+					  { id: 15, firstName: 'mina', email: 'sasa@as' }
+			  
+			 ]
+			 
+ 7- using  ($and )Where & and conditon where name='Mina' and age =54
+    syntax     find (  {$and: [ arroy of object contain {attribure:value} ]}  )        // where name='mina' and age =54
+	
+	db.users.find({$and:[ {name:"Mina"} ,{age:54}] } , {_id :0 } )
+[ { name: 'Mina', age: 54 } ]
+
+
+
+  8- using  ($or )Where & Or conditon where name='Mina' or age =54
+    syntax     find (  {$or: [ arroy of object ]}  )        // where name='mina' or age =1
+	db.users.find({$or:[ {name:"Mina"} ,{age:1}] } , {_id :0 } )
+			[ 
+					{ name: 'Mina', age: 54 },
+					{ name: 'Sevooo', age: 1 } 
+			]
+  9- Using $not       mean  name not equal 'mina'
+       db.users.find ( { name: { $not : { $eq :"Mina" }}}  )
+	   
+	   
+  10- using   $Exists    the will return document which have only the attribute 
+    db.users.find ( {age: {$exists:true} })          --- get all document which have atrribute age
+		[
+		  { _id: ObjectId('65c4b04aed7f77a50eff10fb'), name: 'Mina', age: 54 },
+		  { _id: ObjectId('65c4bb089ed72ea32f943c44'), name: 'Sevooo', age: 1 }
+		]
+		
+		
+		
+		anthor example    --- get all document which not have [ age ] attribute  so set false
+		db.users.find ( {age: {$exists:false} })     
+				[
+						  {
+							_id: ObjectId('65c4b5319ed72ea32f943c41'),
+							prodId: 101,
+							price: 10,
+							quantity: 234
+						  },
+						  {
+							_id: ObjectId('65c4b5319ed72ea32f943c42'),
+							prodId: 181,
+							price: 6010,
+							quantity: 234
+						  },
+						  {
+							_id: ObjectId('65c4b5319ed72ea32f943c43'),
+							id: 15,
+							firstName: 'mina',
+							email: 'sasa@as'
+						  }
+				]
+				
+				
+				
+	11- filiter with insideObject
+	       db.users.find({ emp.street: "london" }) 
+		   
+    12- Get row count      ( hat 3adde el rows elly feha age 2al mn 40 )
+	   db.users.countDocuments({ age :{ $lte :40 } ) 
+	   
+	   
+	         ---------------------------  Complex Update Object   ------------------------------------------
+			 
+			 1-$set
+			 update one Row     Syntx   updateOne( {whereCondition} , {$set: { new values}  }   )
+			                 lw 3awez a3ml update mn 8er condition    updateOne( {} , {$set: { new values}  }   )       EX: update User set age=55   
+						 update user 
+						 set name =helana    where age =54
+						
+			       db.users.updateOne({age:54}, { $set :{name :"Helana"}})
+		  
+		  2- $inc           ( increment )   
+		        update user
+				set age =age+1   where age =54
+			   
+							db.users.updateOne( {age  :54} ,{ $inc : {age :1} } )    /// ha3ml upate l kol el age+1 ;lkol el user elly age=54   fa kda 
+				{
+				  acknowledged: true,
+				  insertedId: null,
+				  matchedCount: 1,
+				  modifiedCount: 1,
+				  upsertedCount: 0
+				}
+				
+				
+			3- $rename    
+			            use to rename attributeName   for value to value 
+						  // here will rename prodId to be ProdCode		
+			db.users.updateMany( {} , { $rename : { "prodId" : "ProdCode"} })
+						{
+						  acknowledged: true,
+						  insertedId: null,
+						  matchedCount: 5,
+						  modifiedCount: 2,
+						  upsertedCount: 0
+						}

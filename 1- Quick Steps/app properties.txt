@@ -1,0 +1,37 @@
+server.port=8081
+# Oracle
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+spring.datasource.url=jdbc:oracle:thin:@localhost:1521:XE
+spring.datasource.username=senior_stock
+spring.datasource.password=senior_stoc
+-----------------------------------------------------
+
+
+
+
+
+ <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+        
+         <dependency>
+          <groupId>com.oracle.jdbc</groupId>
+            <artifactId>ojdbc</artifactId>
+            <version>1.0</version>
+            <scope>system</scope>
+            <systemPath>C:\oraclexe\app\oracle\product\11.2.0\server\jdbc\lib\ojdbc7.jar</systemPath>
+        </dependency>
+
+
+
+
+   RowMapper<Product> rowmapper = (rs, rownum) -> {
+
+        Product p = new Product();
+        p.setProductId(rs.getBigDecimal("PRODUCT_ID"));
+        p.setProductName(rs.getString("PRODUCT_NAME"));
+        p.setProductPrice(rs.getBigDecimal("PRODUCT_PRICE"));
+        p.setProductQuantity(rs.getBigDecimal("PRODUCT_QTY"));
+        return p;
+    };

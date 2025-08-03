@@ -1,0 +1,84 @@
+maybe we apply this linkb  >>>    https://www.javainuse.com/spring/boot-jwt 
+1- add Dependency 
+    
+
+	<!-- 	 Security Dependency -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+			<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt</artifactId>
+			<version>0.9.1</version>
+		</dependency> 
+			<dependency>
+			<groupId>javax.xml.bind</groupId>
+			<artifactId>jaxb-api</artifactId>
+			<version>2.3.0</version>
+		</dependency>
+ 
+ 
+ <!-- End of Security Dependency -->
+
+
+
+2- we may need to return tooken after Login and aithincation 
+
+
+@PostMapping
+	(value = "/UserLogin")
+//	@GetMapping(value = "/UserLogin")
+	public LoginResponse Login (String UserName , String password) throws Exception {
+		
+		UserProfile UserProfile = loginRepo.ValidateLogin(UserName, password);
+		System.out.print(" Password UserLogin "+password);
+		if (UserProfile != null) {
+			
+			// incase user have account but not active
+			if(UserProfile.getIsActiveYn().equalsIgnoreCase("N"))
+			{
+				response.setStatus(403);
+				response.setMessage("Deactivated user");
+				response.setUserProfile(null);
+				return response;
+			}
+			// userlogin normally so will generate tooken
+		   try {
+			///System.out.print(" 222222222222222222222222222222");
+			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(UserName,
+					password));
+		} catch (BadCredentialsException e) {
+			throw new Exception("Invalid Authentication", e);
+		}
+			//System.out.print(" 333333333333333333333333333333333");
+			// 2 - get authorized user details
+			final UserDetails userDetails = appUserDetailsService.loadUserByUsername(UserName);
+			// 3 - generate token using JWTUtil.java
+			final String JWT_TOKEN = jwtUtil.generateJWTToken(userDetails);
+			UserProfile.setToken(JWT_TOKEN);
+			response.setStatus(0);
+			response.setMessage("Logged in successfully");
+			response.setUserProfile(UserProfile);
+		} 
+		
+		/// user not existing
+		else {
+			response.setStatus(401);
+			response.setMessage("Invalid username or password");
+			response.setUserProfile(null);
+		}
+		
+		return response;
+	}
+
+
+
+
+
+
+
+
+
+
+3- if you need tooken with outLogin method back to Mansour Project where he set fixed code with userid , password

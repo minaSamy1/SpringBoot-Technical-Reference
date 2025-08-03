@@ -1,0 +1,30 @@
+in pom.xml 
+
+<!-- Spring boot dependency for ACtuator -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
+   ---------------------------------------------------------------------------------------------
+in application properities 
+
+
+info.app.name=Mina Study App
+info.app.description=A crazy and fun app, yoohoo!
+info.app.version=1.0.0
+
+
+###management.endpoints.web.exposure.include=health,info
+
+management.endpoints.web.exposure.include=*
+management.info.env.enabled=true
+
+
+
+-------------------------------------------------------------
+
+testing 
+    	http://localhost:8058/actuator/health
+   	http://localhost:8058/actuator/beans
+ 	http://localhost:8058/actuator/info
